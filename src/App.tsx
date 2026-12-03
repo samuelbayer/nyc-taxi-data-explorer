@@ -10,7 +10,8 @@ function App() {
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const filtersDebounced = useDebounce(filters, 300);
-  const { trips,
+  const {
+    trips,
     loading,
     error,
     totalCount,
@@ -18,7 +19,8 @@ function App() {
     queryMs,
     phase,
     downloadProgress,
-    isFullFileReady, } = useParquetQuery(filtersDebounced);
+    isFullFileReady,
+  } = useParquetQuery(filtersDebounced);
   const activeFilters = countActiveFilters(filters);
   return (
     <>
