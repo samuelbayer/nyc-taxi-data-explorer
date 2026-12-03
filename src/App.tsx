@@ -4,13 +4,21 @@ import { countActiveFilters, DEFAULT_FILTERS } from "./lib/filters.ts";
 import useDebounce from "./hooks/useDebounce.ts";
 import { FiltersPanel } from "./components/FiltersPanel.tsx";
 import type { Filters } from "./types.ts";
+import useParquetQuery from "./hooks/useParquetQuery.tsx";
 
 function App() {
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const filtersDebounced = useDebounce(filters, 300);
-  const [downloadProgress, setDownloadProgress] = useState<number | null>(null);
-  const [isFullFileReady, setIsFullFileReady] = useState(false);
+  const { trips,
+    loading,
+    error,
+    totalCount,
+    setIndexRange,
+    queryMs,
+    phase,
+    downloadProgress,
+    isFullFileReady, } = useParquetQuery(filtersDebounced);
   const activeFilters = countActiveFilters(filters);
   return (
     <>
@@ -52,8 +60,13 @@ function App() {
           <main className="flex-1 min-w-0 md:h-full">
             <TripsTable
               filtersDebounced={filtersDebounced}
-              setDownloadProgress={setDownloadProgress}
-              setIsFullFileReady={setIsFullFileReady}
+              trips={trips}
+              loading={loading}
+              error={error}
+              totalCount={totalCount}
+              setIndexRange={setIndexRange}
+              queryMs={queryMs}
+              phase={phase}
             />
           </main>
         </div>

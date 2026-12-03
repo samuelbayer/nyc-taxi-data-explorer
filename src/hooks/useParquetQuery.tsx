@@ -15,19 +15,16 @@ const parquetUrl = "/trips3.parquet";
 // Size of public/trips3.parquet; update it if the file is regenerated.
 const PARQUET_SIZE = 25_877_062;
 
-export default function useParquetQuery(
-  filters: Filters,
-  setDownloadProgress: React.Dispatch<React.SetStateAction<number | null>>,
-  setIsFullFileReady: React.Dispatch<React.SetStateAction<boolean>>,
-): {
+export default function useParquetQuery(filters: Filters): {
   trips: { tripsArr: TaxiTrip[]; range: number[] };
   loading: boolean;
   error: string | null;
   totalCount: number;
-  indexRange: number[];
   setIndexRange: React.Dispatch<React.SetStateAction<number[]>>;
   queryMs: number | null;
   phase: Phase;
+  downloadProgress: number | null;
+  isFullFileReady: boolean;
 } {
   const [indexRange, setIndexRange] = useState([0, 499]);
   const [trips, setTrips] = useState<{ tripsArr: TaxiTrip[]; range: number[] }>(
@@ -39,6 +36,8 @@ export default function useParquetQuery(
   const [queryMs, setQueryMs] = useState<number | null>(null);
   const [phase, setPhase] = useState<Phase>("engine");
   const alreadyDownloadedRef = useRef(false);
+  const [downloadProgress, setDownloadProgress] = useState<number | null>(null);
+  const [isFullFileReady, setIsFullFileReady] = useState(false);
 
   const where = useMemo(() => buildWhere(filters), [filters]);
 
@@ -140,9 +139,10 @@ export default function useParquetQuery(
     loading,
     error,
     totalCount,
-    indexRange,
     setIndexRange,
     queryMs: queryMs,
     phase,
+    downloadProgress,
+    isFullFileReady,
   };
 }

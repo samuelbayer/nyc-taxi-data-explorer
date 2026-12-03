@@ -1,11 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import useParquetQuery from "../hooks/useParquetQuery.tsx";
 import { RowSkeleton } from "./RowSkeleton.tsx";
 import { TRIP_COLUMNS } from "../lib/columns.ts";
 import { ALIGN_CLASS } from "../lib/columns.ts";
 import { TRIP_GRID_STYLE } from "../lib/columns.ts";
-import type { Filters } from "../types.ts";
+import type { Filters, Phase, TaxiTrip } from "../types.ts";
 import { StatusBar } from "./StatusBar.tsx";
 import { CARD_HEIGHT, TripCard } from "./TripCard.tsx";
 import { TripRow } from "./TripRow.tsx";
@@ -20,20 +19,28 @@ export const PAGE_SIZE = 50000;
 
 type Props = {
   filtersDebounced: Filters;
-  setDownloadProgress: React.Dispatch<React.SetStateAction<number | null>>;
-  setIsFullFileReady: React.Dispatch<React.SetStateAction<boolean>>;
+  trips: { tripsArr: TaxiTrip[]; range: number[] };
+  loading: boolean;
+  error: string | null;
+  totalCount: number;
+  setIndexRange: React.Dispatch<React.SetStateAction<number[]>>;
+  queryMs: number | null;
+  phase: Phase;
 };
 
 export const TripsTable: React.FC<Props> = ({
   filtersDebounced,
-  setDownloadProgress,
-  setIsFullFileReady,
+  error,
+  loading,
+  trips,
+  totalCount,
+  setIndexRange,
+  queryMs,
+  phase
 }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [prevFilters, setPrevFilters] = useState(filtersDebounced);
   const [page, setPage] = useState(0);
-  const { error, loading, trips, totalCount, setIndexRange, queryMs, phase } =
-    useParquetQuery(filtersDebounced, setDownloadProgress, setIsFullFileReady);
   const pageStart = page * PAGE_SIZE;
   const pageRowCount = Math.max(0, Math.min(PAGE_SIZE, totalCount - pageStart));
 
@@ -123,17 +130,17 @@ export const TripsTable: React.FC<Props> = ({
         >
           {loading && totalCount === 0
             ? Array.from({ length: 23 }).map((_, i) => (
-                <div
-                  key={i}
-                  style={{
-                    height:
-                      window.innerWidth < MOBILE_BREAKPOINT ? CARD_HEIGHT : 44,
-                  }}
-                  className="xl:border-b border-slate-900"
-                >
-                  <RowSkeleton index={i} />
-                </div>
-              ))
+              <div
+                key={i}
+                style={{
+                  height:
+                    window.innerWidth < MOBILE_BREAKPOINT ? CARD_HEIGHT : 44,
+                }}
+                className="xl:border-b border-slate-900"
+              >
+                <RowSkeleton index={i} />
+              </div>
+            ))
             : null}
           {!error &&
             virtualItems.map((vItem) => {
