@@ -5,6 +5,7 @@ import useDebounce from "./hooks/useDebounce.ts";
 import { FiltersPanel } from "./components/FiltersPanel.tsx";
 import type { Filters } from "./types.ts";
 import useParquetQuery from "./hooks/useParquetQuery.tsx";
+import { PerfPanel } from "./components/PerfPanel.tsx";
 
 function App() {
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
@@ -20,8 +21,11 @@ function App() {
     phase,
     downloadProgress,
     isFullFileReady,
+    timings,
+    downloadedBytes
   } = useParquetQuery(filtersDebounced);
   const activeFilters = countActiveFilters(filters);
+  const [visibleCount, setVisibleCount] = useState(0)
   return (
     <>
       <div className="min-h-screen md:h-dvh flex flex-col bg-slate-950 px-6 py-3 text-white">
@@ -58,6 +62,7 @@ function App() {
               downloadProgress={downloadProgress}
               isFullFileReady={isFullFileReady}
             />
+            <PerfPanel queryMs={queryMs} totalCount={totalCount} downloadedBytes={downloadedBytes} phase={phase} isFullFileReady={isFullFileReady} visibleCount={visibleCount} />
           </aside>
           <main className="flex-1 min-w-0 md:h-full">
             <TripsTable
@@ -69,6 +74,7 @@ function App() {
               setIndexRange={setIndexRange}
               queryMs={queryMs}
               phase={phase}
+              onVisibleCountChange={setVisibleCount}
             />
           </main>
         </div>

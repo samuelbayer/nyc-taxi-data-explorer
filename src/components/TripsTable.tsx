@@ -26,6 +26,7 @@ type Props = {
   setIndexRange: React.Dispatch<React.SetStateAction<number[]>>;
   queryMs: number | null;
   phase: Phase;
+  onVisibleCountChange: (count: number) => void
 };
 
 export const TripsTable: React.FC<Props> = ({
@@ -37,6 +38,7 @@ export const TripsTable: React.FC<Props> = ({
   setIndexRange,
   queryMs,
   phase,
+  onVisibleCountChange
 }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [prevFilters, setPrevFilters] = useState(filtersDebounced);
@@ -65,6 +67,10 @@ export const TripsTable: React.FC<Props> = ({
   useBreakpointMeasure(virtualizer);
 
   const virtualItems = virtualizer.getVirtualItems();
+
+  useEffect(() => {
+    onVisibleCountChange(virtualItems.length)
+  }, [virtualItems.length, onVisibleCountChange])
 
   const firstIndex = virtualItems[0]?.index ?? 0;
   const lastIndex = virtualItems[virtualItems.length - 1]?.index ?? 0;
@@ -130,17 +136,17 @@ export const TripsTable: React.FC<Props> = ({
         >
           {loading && totalCount === 0
             ? Array.from({ length: 23 }).map((_, i) => (
-                <div
-                  key={i}
-                  style={{
-                    height:
-                      window.innerWidth < MOBILE_BREAKPOINT ? CARD_HEIGHT : 44,
-                  }}
-                  className="xl:border-b border-slate-900"
-                >
-                  <RowSkeleton index={i} />
-                </div>
-              ))
+              <div
+                key={i}
+                style={{
+                  height:
+                    window.innerWidth < MOBILE_BREAKPOINT ? CARD_HEIGHT : 44,
+                }}
+                className="xl:border-b border-slate-900"
+              >
+                <RowSkeleton index={i} />
+              </div>
+            ))
             : null}
           {!error &&
             virtualItems.map((vItem) => {

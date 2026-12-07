@@ -17,3 +17,9 @@ export interface Filters {
 }
 
 export type Phase = "engine" | "query" | "ready";
+
+export type Timings = {
+  engineReady: number | null;
+  firstRows: number | null;
+  fullFile: number | null;
+};
