@@ -124,13 +124,18 @@ export function FiltersPanel({
         />
       </div>
       {!isFullFileReady ? (
-        <p>
-          Filters available when the full dataset finishes loading (
-          {downloadProgress}%)
-        </p>
+        <>
+          <p>
+            Filters available when the full dataset finishes loading
+          </p>
+          <div role="progressbar" aria-valuenow={downloadProgress ?? 0} aria-valuemin={0} aria-valuemax={100} aria-label="Dataset download" className="h-2 bg-slate-700 rounded-full overflow-hidden">
+            <div style={{ width: `${downloadProgress ?? 0}%`, }} className={"bg-sky-500 rounded-full h-full transition-[width] duration-300"}></div>
+          </div>
+        </>
       ) : (
         ""
       )}
+
     </div>
   );
 }
