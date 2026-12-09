@@ -21,7 +21,6 @@ function App() {
     phase,
     downloadProgress,
     isFullFileReady,
-    timings,
     downloadedBytes
   } = useParquetQuery(filtersDebounced);
   const activeFilters = countActiveFilters(filters);
