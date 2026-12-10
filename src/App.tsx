@@ -21,6 +21,7 @@ function App() {
     phase,
     downloadProgress,
     isFullFileReady,
+    timings,
     downloadedBytes
   } = useParquetQuery(filtersDebounced);
   const activeFilters = countActiveFilters(filters);
@@ -61,7 +62,7 @@ function App() {
               downloadProgress={downloadProgress}
               isFullFileReady={isFullFileReady}
             />
-            <PerfPanel queryMs={queryMs} totalCount={totalCount} downloadedBytes={downloadedBytes} phase={phase} isFullFileReady={isFullFileReady} visibleCount={visibleCount} />
+            <PerfPanel queryMs={queryMs} totalCount={totalCount} downloadedBytes={downloadedBytes} phase={phase} isFullFileReady={isFullFileReady} visibleCount={visibleCount} timings={timings} />
           </aside>
           <main className="flex-1 min-w-0 md:h-full">
             <TripsTable
