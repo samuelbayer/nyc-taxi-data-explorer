@@ -4,14 +4,28 @@ import { countActiveFilters, DEFAULT_FILTERS } from "./lib/filters.ts";
 import useDebounce from "./hooks/useDebounce.ts";
 import { FiltersPanel } from "./components/FiltersPanel.tsx";
 import type { Filters } from "./types.ts";
+import useParquetQuery from "./hooks/useParquetQuery.tsx";
+import { PerfPanel } from "./components/PerfPanel.tsx";
 
 function App() {
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const filtersDebounced = useDebounce(filters, 300);
-  const [downloadProgress, setDownloadProgress] = useState<number | null>(null);
-  const [isFullFileReady, setIsFullFileReady] = useState(false);
+  const {
+    trips,
+    loading,
+    error,
+    totalCount,
+    setIndexRange,
+    queryMs,
+    phase,
+    downloadProgress,
+    isFullFileReady,
+    timings,
+    downloadedBytes
+  } = useParquetQuery(filtersDebounced);
   const activeFilters = countActiveFilters(filters);
+  const [visibleCount, setVisibleCount] = useState(0)
   return (
     <>
       <div className="min-h-screen md:h-dvh flex flex-col bg-slate-950 px-6 py-3 text-white">
@@ -48,12 +62,19 @@ function App() {
               downloadProgress={downloadProgress}
               isFullFileReady={isFullFileReady}
             />
+            <PerfPanel queryMs={queryMs} totalCount={totalCount} downloadedBytes={downloadedBytes} phase={phase} isFullFileReady={isFullFileReady} visibleCount={visibleCount} timings={timings} />
           </aside>
           <main className="flex-1 min-w-0 md:h-full">
             <TripsTable
               filtersDebounced={filtersDebounced}
-              setDownloadProgress={setDownloadProgress}
-              setIsFullFileReady={setIsFullFileReady}
+              trips={trips}
+              loading={loading}
+              error={error}
+              totalCount={totalCount}
+              setIndexRange={setIndexRange}
+              queryMs={queryMs}
+              phase={phase}
+              onVisibleCountChange={setVisibleCount}
             />
           </main>
         </div>

@@ -2,7 +2,8 @@ import * as comlink from "comlink";
 import type { DuckDBService } from "../workers/db.worker.ts";
 import { useEffect, useState, useMemo, useRef } from "react";
 import { buildWhere } from "../lib/filters.ts";
-import { type TaxiTrip, type Filters, type Phase } from "../types";
+import { type TaxiTrip, type Filters, type Phase, type Timings } from "../types";
+import { PARQUET_SIZE } from "../lib/parquetSize.ts";
 
 const worker = new Worker(new URL("../workers/db.worker.ts", import.meta.url), {
   type: "module",
@@ -13,21 +14,19 @@ const parquetUrl = "/trips3.parquet";
 
 // Vercel serves the Parquet with brotli, so there is no Content-Length.
 // Size of public/trips3.parquet; update it if the file is regenerated.
-const PARQUET_SIZE = 25_877_062;
 
-export default function useParquetQuery(
-  filters: Filters,
-  setDownloadProgress: React.Dispatch<React.SetStateAction<number | null>>,
-  setIsFullFileReady: React.Dispatch<React.SetStateAction<boolean>>,
-): {
+export default function useParquetQuery(filters: Filters): {
   trips: { tripsArr: TaxiTrip[]; range: number[] };
   loading: boolean;
   error: string | null;
   totalCount: number;
-  indexRange: number[];
   setIndexRange: React.Dispatch<React.SetStateAction<number[]>>;
   queryMs: number | null;
   phase: Phase;
+  downloadProgress: number | null;
+  isFullFileReady: boolean;
+  timings: Timings
+  downloadedBytes: number
 } {
   const [indexRange, setIndexRange] = useState([0, 499]);
   const [trips, setTrips] = useState<{ tripsArr: TaxiTrip[]; range: number[] }>(
@@ -39,6 +38,10 @@ export default function useParquetQuery(
   const [queryMs, setQueryMs] = useState<number | null>(null);
   const [phase, setPhase] = useState<Phase>("engine");
   const alreadyDownloadedRef = useRef(false);
+  const [downloadProgress, setDownloadProgress] = useState<number | null>(null);
+  const [downloadedBytes, setDownloadedBytes] = useState<number>(0)
+  const [isFullFileReady, setIsFullFileReady] = useState(false);
+  const [timings, setTimings] = useState<Timings>({ engineReady: null, firstRows: null, fullFile: null })
 
   const where = useMemo(() => buildWhere(filters), [filters]);
 
@@ -70,6 +73,7 @@ export default function useParquetQuery(
         await dbService.init();
         if (cancelled) return;
         setPhase("query");
+        setTimings(prev => ({ ...prev, engineReady: performance.now() }));
       } catch (err) {
         if (cancelled) return;
         console.error("Error starting DuckDB:", err);
@@ -86,11 +90,16 @@ export default function useParquetQuery(
     dbService
       .loadFullFile(
         parquetUrl,
-        comlink.proxy((loaded) =>
-          setDownloadProgress(Math.round((loaded / PARQUET_SIZE) * 100)),
+        comlink.proxy((loaded) => {
+          setDownloadedBytes(loaded)
+          setDownloadProgress(Math.round((loaded / PARQUET_SIZE) * 100))
+        },
         ),
       )
-      .then(() => setIsFullFileReady(true))
+      .then(() => {
+        setIsFullFileReady(true)
+        setTimings(prev => ({ ...prev, fullFile: performance.now() }));
+      })
       .catch((error) => {
         console.error(error);
         setIsFullFileReady(true);
@@ -119,6 +128,7 @@ export default function useParquetQuery(
         setQueryMs(Number(ms));
         setTrips({ tripsArr: rows, range: indexRange });
         setPhase("ready");
+        setTimings(prev => prev.firstRows === null ? ({ ...prev, firstRows: performance.now() }) : prev);
       } catch (err) {
         if (cancelled) return;
         console.error("Error reading Parquet:", err);
@@ -140,9 +150,12 @@ export default function useParquetQuery(
     loading,
     error,
     totalCount,
-    indexRange,
     setIndexRange,
     queryMs: queryMs,
     phase,
+    downloadProgress,
+    isFullFileReady,
+    timings,
+    downloadedBytes
   };
 }

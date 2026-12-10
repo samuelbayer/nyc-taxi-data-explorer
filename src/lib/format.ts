@@ -11,6 +11,7 @@ const miles = new Intl.NumberFormat("en-US", {
 });
 
 const integer = new Intl.NumberFormat("en-US");
+const integerCompactEN = new Intl.NumberFormat("en-US", { notation: "compact" });
 
 const dateTime = new Intl.DateTimeFormat("en-US", {
   dateStyle: "medium",
@@ -28,6 +29,10 @@ export function formatMoney(cents: number): string {
 
 export function formatInteger(number: number): string {
   return integer.format(number);
+}
+
+export function formatIntegerCompact(number: number): string {
+  return integerCompactEN.format(number);
 }
 
 export function formatDateTime(time: number): string {
