@@ -57,9 +57,31 @@ describe("buildWhere", () => {
       paymentType: 4,
       passengerNumber: 3,
       hideNegativeFare: true,
+      pickupFrom: "2026-01-02",
+      pickupTo: "2026-01-15",
     });
     expect(result).toBe(
-      "WHERE distance_cent >= 2000 AND distance_cent <= 30000 AND fare_cents >= 1500 AND payment_type = 4 AND passengers >= 3 AND fare_cents >= 0",
+      "WHERE distance_cent >= 2000 AND distance_cent <= 30000 AND fare_cents >= 1500 AND payment_type = 4 AND passengers >= 3 AND fare_cents >= 0 AND pickup >= TIMESTAMP '2026-01-02' AND pickup < TIMESTAMP '2026-01-15' + INTERVAL 1 DAY",
+    );
+  });
+  it("return a condition based on the pickupFrom date", () => {
+    const result = buildWhere({ ...DEFAULT_FILTERS, pickupFrom: "2026-01-10" });
+    expect(result).toBe("WHERE pickup >= TIMESTAMP '2026-01-10'");
+  });
+  it("returns a condition based on the pickupTo date", () => {
+    const result = buildWhere({ ...DEFAULT_FILTERS, pickupTo: "2026-01-25" });
+    expect(result).toBe(
+      "WHERE pickup < TIMESTAMP '2026-01-25' + INTERVAL 1 DAY",
+    );
+  });
+  it("returns a condition based on the pickup dates", () => {
+    const result = buildWhere({
+      ...DEFAULT_FILTERS,
+      pickupFrom: "2026-01-10",
+      pickupTo: "2026-01-25",
+    });
+    expect(result).toBe(
+      "WHERE pickup >= TIMESTAMP '2026-01-10' AND pickup < TIMESTAMP '2026-01-25' + INTERVAL 1 DAY",
     );
   });
 });
@@ -89,6 +111,14 @@ describe("countActiveFilters", () => {
     const result = countActiveFilters({
       ...DEFAULT_FILTERS,
       hideNegativeFare: true,
+    });
+    expect(result).toBe(1);
+  });
+  it("returns 1 when a date ranger filter is applied", () => {
+    const result = countActiveFilters({
+      ...DEFAULT_FILTERS,
+      pickupFrom: "2026-01-02",
+      pickupTo: "2026-01-24",
     });
     expect(result).toBe(1);
   });

@@ -22,10 +22,10 @@ function App() {
     downloadProgress,
     isFullFileReady,
     timings,
-    downloadedBytes
+    downloadedBytes,
   } = useParquetQuery(filtersDebounced);
   const activeFilters = countActiveFilters(filters);
-  const [visibleCount, setVisibleCount] = useState(0)
+  const [visibleCount, setVisibleCount] = useState(0);
   return (
     <>
       <div className="min-h-screen md:h-dvh flex flex-col bg-slate-950 px-6 py-3 text-white">
@@ -62,7 +62,15 @@ function App() {
               downloadProgress={downloadProgress}
               isFullFileReady={isFullFileReady}
             />
-            <PerfPanel queryMs={queryMs} totalCount={totalCount} downloadedBytes={downloadedBytes} phase={phase} isFullFileReady={isFullFileReady} visibleCount={visibleCount} timings={timings} />
+            <PerfPanel
+              queryMs={queryMs}
+              totalCount={totalCount}
+              downloadedBytes={downloadedBytes}
+              phase={phase}
+              isFullFileReady={isFullFileReady}
+              visibleCount={visibleCount}
+              timings={timings}
+            />
           </aside>
           <main className="flex-1 min-w-0 md:h-full">
             <TripsTable
