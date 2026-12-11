@@ -67,7 +67,7 @@ export function FiltersPanel({
         <fieldset>
           <legend className="text-sm text-slate-300 mb-2">Pickup date</legend>
           <div className="grid grid-cols-2 gap-2">
-            <label className="flex flex-col gap-1 text-xs text-slate-400">
+            <label className={`flex flex-col gap-1 text-xs text-slate-400 ${!isFullFileReady ? "cursor-not-allowed" : ""}`}>
               From
               <input
                 className={`w-full min-w-0 text-sm bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-200 ${!isFullFileReady ? "cursor-not-allowed" : ""}`}
@@ -84,7 +84,7 @@ export function FiltersPanel({
                 }
               />
             </label>
-            <label className="flex flex-col gap-1 text-xs text-slate-400">
+            <label className={`flex flex-col gap-1 text-xs text-slate-400 ${!isFullFileReady ? "cursor-not-allowed" : ""}`}>
               To
               <input
                 className={`w-full min-w-0 text-sm bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-200 ${!isFullFileReady ? "cursor-not-allowed" : ""}`}
