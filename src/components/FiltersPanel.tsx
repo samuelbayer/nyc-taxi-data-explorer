@@ -43,7 +43,29 @@ export function FiltersPanel({
           ></input>
           <label className={`${!isFullFileReady ? 'cursor-not-allowed' : ''}`} htmlFor="hide-negative-amounts">Hide negative fares</label>
         </div>
-
+        <fieldset>
+          <legend className="text-sm text-slate-300 mb-2">Pickup date</legend>
+          <div className="grid grid-cols-2 gap-2">
+            <label className='flex flex-col gap-1 text-xs text-slate-400'>
+              From
+              <input className={`w-full min-w-0 text-sm bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-200 ${!isFullFileReady ? 'cursor-not-allowed' : ''}`} type="date" min='2026-01-01' max={filters.pickupTo === '' ? '2026-01-31' : filters.pickupTo} value={filters.pickupFrom} disabled={!isFullFileReady} onChange={(e) =>
+                setFilters((prev) => ({
+                  ...prev,
+                  pickupFrom: e.target.value,
+                }))
+              } />
+            </label>
+            <label className="flex flex-col gap-1 text-xs text-slate-400">
+              To
+              <input className={`w-full min-w-0 text-sm bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-200 ${!isFullFileReady ? 'cursor-not-allowed' : ''}`} type="date" min={filters.pickupFrom === '' ? '2026-01-01' : filters.pickupFrom} max='2026-01-31' value={filters.pickupTo} disabled={!isFullFileReady} onChange={(e) =>
+                setFilters((prev) => ({
+                  ...prev,
+                  pickupTo: e.target.value,
+                }))
+              } />
+            </label>
+          </div>
+        </fieldset>
         <div className="flex flex-col gap-2">
           <label className={`text-sm text-slate-300 ${!isFullFileReady ? 'cursor-not-allowed' : ''}`} htmlFor="payment-range">
             Min. fare: ${filters.fareAmount}
