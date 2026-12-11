@@ -14,8 +14,8 @@ export interface Filters {
   paymentType: number;
   passengerNumber: number;
   hideNegativeFare: boolean;
-  pickupFrom: string
-  pickupTo: string
+  pickupFrom: string;
+  pickupTo: string;
 }
 
 export type Phase = "engine" | "query" | "ready";

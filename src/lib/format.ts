@@ -11,7 +11,9 @@ const miles = new Intl.NumberFormat("en-US", {
 });
 
 const integer = new Intl.NumberFormat("en-US");
-const integerCompactEN = new Intl.NumberFormat("en-US", { notation: "compact" });
+const integerCompactEN = new Intl.NumberFormat("en-US", {
+  notation: "compact",
+});
 
 const dateTime = new Intl.DateTimeFormat("en-US", {
   dateStyle: "medium",

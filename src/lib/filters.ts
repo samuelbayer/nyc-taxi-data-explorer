@@ -9,8 +9,8 @@ export const DEFAULT_FILTERS: Filters = {
   paymentType: ALL_PAYMENT_TYPES,
   passengerNumber: 0,
   hideNegativeFare: false,
-  pickupFrom: '',
-  pickupTo: ''
+  pickupFrom: "",
+  pickupTo: "",
 };
 
 export function buildWhere(filters: Filters): string {
@@ -33,14 +33,14 @@ export function buildWhere(filters: Filters): string {
     filters.passengerNumber > 0
       ? `passengers >= ${filters.passengerNumber}`
       : "";
-  const pickupFromCondition = 
-  filters.pickupFrom !== '' 
+  const pickupFromCondition =
+    filters.pickupFrom !== ""
       ? `pickup >= TIMESTAMP '${filters.pickupFrom}'`
-      : '' 
-      const pickupToCondition =
-      filters.pickupTo !== ''
+      : "";
+  const pickupToCondition =
+    filters.pickupTo !== ""
       ? `pickup < TIMESTAMP '${filters.pickupTo}' + INTERVAL 1 DAY`
-      : ''
+      : "";
 
   const cond: string[] = [
     milesDistanceConditionMin,
@@ -50,7 +50,7 @@ export function buildWhere(filters: Filters): string {
     amountPassengerCondition,
     hideNegativeFareAmount,
     pickupFromCondition,
-    pickupToCondition
+    pickupToCondition,
   ];
   const condFiltered = cond.filter((cond) => cond !== "");
   return condFiltered.length ? `WHERE ${condFiltered.join(" AND ")}` : "";
@@ -67,6 +67,10 @@ export function countActiveFilters(filters: Filters): number {
   if (filters.passengerNumber !== DEFAULT_FILTERS.passengerNumber) counter++;
   if (filters.paymentType !== DEFAULT_FILTERS.paymentType) counter++;
   if (filters.hideNegativeFare !== DEFAULT_FILTERS.hideNegativeFare) counter++;
-  if ((filters.pickupFrom !== DEFAULT_FILTERS.pickupFrom) || (filters.pickupTo !== DEFAULT_FILTERS.pickupTo)) counter++
+  if (
+    filters.pickupFrom !== DEFAULT_FILTERS.pickupFrom ||
+    filters.pickupTo !== DEFAULT_FILTERS.pickupTo
+  )
+    counter++;
   return counter;
 }
